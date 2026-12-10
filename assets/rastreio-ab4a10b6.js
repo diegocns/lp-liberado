@@ -26,18 +26,7 @@
     KEYS.forEach(function (k) { var v = q.get(k); if (v && !attr[k]) { attr[k] = v.slice(0, 300); mudou = true; } });
     if (mudou) sessionStorage.setItem("lib_attr", JSON.stringify(attr));
   } catch (e) {}
-  function cookie(n) { var m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
-  // Envia o lead ao n8n (cria a negociação no RD Station). Falha silenciosa: o lead já está salvo no banco.
-  var HOOK = "https://nutri-n8n-blueocean.hrkyv4.easypanel.host/webhook/liberado-lp-lead";
-  function enviarLead(p) {
-    if (location.hostname !== "lp.liberadoapp.com" || !p.d) return;
-    var corpo = Object.assign({}, attr, {
-      nome: p.d.nome, empresa: p.d.empresa, email: p.d.email, whatsapp: p.d.whatsapp,
-      finalidade: p.finalidade, volume: p.volume, variante: p.variante,
-      fbp: cookie("_fbp"), page_url: location.href.split("#")[0].slice(0, 500)
-    });
-    try { fetch(HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), keepalive: true }).catch(function () {}); } catch (e) {}
-  }
+  window.__attr = attr;
   window.__rt = function (ev, p) {
     p = p || {};
     try {
@@ -46,7 +35,6 @@
       else if (ev === "lead") {
         gtag("event", "generate_lead", { finalidade: p.finalidade, volume: p.volume, variante: p.variante });
         gtag("event", "conversion", { send_to: LEAD });
-        enviarLead(p);
       }
     } catch (e) {}
   };
